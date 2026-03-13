@@ -1,0 +1,23 @@
+name: Maquina_Virtual_Robot
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Baixando o Motor de Conexao
+        run: |
+          Invoke-WebRequest https://bin.equinox.io/c/b3273550-7f1c-4e4e-9b3b-3d6f4f5f5f5f/ngrok-v3-stable-windows-amd64.zip -OutFile ngrok.zip
+          Expand-Archive ngrok.zip
+      - name: Configurando Usuario e Senha
+        run: |
+          net user admin RoboSenha123! /add
+          net localgroup administrators admin /add
+          Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -name "fDenyTSConnections" -Value 0
+          Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+      - name: Ligando a Maquina e Abrindo Portal
+        run: |
+          ./ngrok.exe authtoken ${{ secrets.NGROK_AUTH_TOKEN }}
+          Start-Process ./ngrok.exe -ArgumentList "tcp 3389"
+          Write-Host "Aguardando 6 horas... Nao feche essa aba se quiser manter a VM viva."
+          sleep 21600
